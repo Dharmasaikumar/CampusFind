@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report an Item | CampusFind</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <header class="site-header" id="site-header">
+        <div class="bar">
+            <a class="brand" href="/">Campus<span>Find</span></a>
+        </div>
+    </header>
+
+    <main>
+        <div class="auth-wrap" style="max-width:720px">
+            <h1 class="page-title" id="formTitle">Report a Lost or Found Item</h1>
+            <p class="page-subtitle">
+                Give as much detail as you can. The more specific the description,
+                the easier it is to match an item with its owner.
+            </p>
+
+            <div id="formAlert"></div>
+            <div id="duplicateBox"></div>
+
+            <div class="card">
+                <form id="itemForm" novalidate>
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="type">Listing Type *</label>
+                            <select id="type" name="type" required>
+                                <option value="">Select type</option>
+                                <option value="Lost">Lost - I lost this item</option>
+                                <option value="Found">Found - I found this item</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" name="category" required></select>
+                        </div>
+
+                        <div class="form-group span-2">
+                            <label for="itemName">Item Name *</label>
+                            <input
+                                type="text"
+                                id="itemName"
+                                name="itemName"
+                                placeholder="e.g. Black Dell Laptop Bag"
+                                minlength="3"
+                                maxlength="100"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group span-2">
+                            <label for="description">Description *</label>
+                            <textarea
+                                id="description"
+                                name="description"
+                                placeholder="Colour, brand, distinguishing marks, what was inside..."
+                                minlength="10"
+                                maxlength="1000"
+                                required
+                            ></textarea>
+                            <span class="hint">At least 10 characters. Avoid sharing bank details or passwords.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location">Location *</label>
+                            <select id="location" name="location" required></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date">Date Lost / Found *</label>
+                            <input type="date" id="date" name="date" required>
+                            <span class="hint">Cannot be a future date.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="studentName">Your Name *</label>
+                            <input type="text" id="studentName" name="studentName" maxlength="60" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contactEmail">Contact Email *</label>
+                            <input type="email" id="contactEmail" name="contactEmail" required>
+                        </div>
+
+                        <div class="form-group span-2">
+                            <label for="image">Photo <span class="muted">(optional)</span></label>
+                            <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+                            <span class="hint">JPG, PNG, WEBP or GIF. Maximum 3 MB.</span>
+                            <img id="imagePreview" class="hidden mt-1" alt="Preview of the selected photo"
+                                 style="max-height:200px;border-radius:10px;border:1px solid rgba(255,255,255,0.2)">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn" id="submitBtn">Submit Report</button>
+                        <a href="/" class="btn btn-ghost">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        CampusFind &middot; Campus Lost and Found Portal &middot; Sai University
+    </footer>
+
+    <script type="module" src="/js/report.js"></script>
+</body>
+</html>

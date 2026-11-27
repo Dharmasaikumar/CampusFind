@@ -1,0 +1,1384 @@
+{
+  "info": {
+    "_postman_id": "c4a1f0e2-8b3d-4f21-9a77-campusfind01",
+    "name": "CampusFind - Campus Lost and Found API",
+    "description": "API test suite for the Campus Lost and Found Portal (Web Technology and Internet Programming - Individual Project).\n\n29 requests covering the eight required test categories: successful requests, invalid input, item retrieval and updates, claim submission, and unauthorised access.\n\nHow to run:\n1. Start the server with `npm start` and seed the database with `npm run seed`.\n2. Set `adminPassword` to the ADMIN_PASSWORD value from your .env file.\n3. Change `studentEmail` before each fresh run, because emails must be unique.\n4. Run the folders in order with the Collection Runner.\n\nAuthentication uses a session cookie, so keep Postman's cookie jar enabled (it is on by default).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Public endpoints",
+      "description": "Endpoints that need no login.",
+      "item": [
+        {
+          "name": "1. Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Confirms the API process is running and reachable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response reports the API is running\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.success).to.eql(true);",
+                  "    pm.expect(body.message).to.include(\"running\");",
+                  "});",
+                  "pm.test(\"Response time is under 1 second\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Get filter options (meta)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/meta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "meta"
+              ]
+            },
+            "description": "Returns the category, location, type and status lists used by the front-end dropdowns."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"12 categories are returned\", function () {",
+                  "    pm.expect(pm.response.json().data.categories).to.have.lengthOf(12);",
+                  "});",
+                  "pm.test(\"Locations include the Main Library\", function () {",
+                  "    pm.expect(pm.response.json().data.locations).to.include(\"Main Library\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Get all items (search + filter + sort)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?q=laptop&category=Laptops %26 Tablets&type=Found&sort=newest&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "Keyword search with category, type and sort filters. Public endpoint."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is an array of items\", function () {",
+                  "    pm.expect(pm.response.json().data.items).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"Pagination metadata is present\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"total\");",
+                  "    pm.expect(body).to.have.property(\"page\");",
+                  "    pm.expect(body).to.have.property(\"pages\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Get a single item by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}"
+              ]
+            },
+            "description": "Fetches one listing. Requires the itemId variable, set by request 9."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Item has the expected fields\", function () {",
+                  "    const item = pm.response.json().data.item;",
+                  "    pm.expect(item).to.have.property(\"itemName\");",
+                  "    pm.expect(item).to.have.property(\"category\");",
+                  "    pm.expect(item).to.have.property(\"location\");",
+                  "    pm.expect(item).to.have.property(\"status\");",
+                  "});",
+                  "pm.test(\"Item id matches the request\", function () {",
+                  "    pm.expect(pm.response.json().data.item._id).to.eql(pm.collectionVariables.get(\"itemId\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Get a single item with an invalid id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "123"
+              ]
+            },
+            "description": "Negative test: a malformed ObjectId must be rejected with 400, not a server crash."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Error message explains the problem\", function () {",
+                  "    pm.expect(pm.response.json().success).to.eql(false);",
+                  "    pm.expect(pm.response.json().message).to.include(\"Invalid item id\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Unknown route returns JSON 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/not-a-real-endpoint",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "not-a-real-endpoint"
+              ]
+            },
+            "description": "Negative test: unmatched API routes return a JSON error, not an HTML page."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Body is JSON with success false\", function () {",
+                  "    pm.expect(pm.response.json().success).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Student authentication",
+      "description": "Register, login, session and the security checks around them.",
+      "item": [
+        {
+          "name": "7. Register a new student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Creates a student account. Change studentEmail before re-running, because emails must be unique.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentName\": \"Postman Tester\",\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\",\n  \"department\": \"B.Tech Computer Science\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Registration returns the new user\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.success).to.eql(true);",
+                  "    pm.expect(body.data.user.email).to.eql(pm.collectionVariables.get(\"studentEmail\"));",
+                  "});",
+                  "pm.test(\"The password hash is never returned\", function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.data.user).to.not.have.property(\"passwordHash\");",
+                  "    pm.expect(body.data.user).to.not.have.property(\"password\");",
+                  "});",
+                  "pm.test(\"A session cookie is set\", function () {",
+                  "    pm.expect(pm.cookies.has(\"connect.sid\")).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Register with a duplicate email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Negative test: the same email cannot be registered twice.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentName\": \"Postman Tester\",\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Message explains the conflict\", function () {",
+                  "    pm.expect(pm.response.json().message).to.include(\"already exists\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Register with invalid input",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Negative test: name length, email format and password length are all validated.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentName\": \"ab\",\n  \"email\": \"not-an-email\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Validation message is returned\", function () {",
+                  "    pm.expect(pm.response.json().success).to.eql(false);",
+                  "    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Login with the correct password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logs in and stores the session cookie that the protected requests use.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Login returns the student profile\", function () {",
+                  "    pm.expect(pm.response.json().data.user.studentName).to.eql(\"Postman Tester\");",
+                  "});",
+                  "pm.test(\"Session cookie is present\", function () {",
+                  "    pm.expect(pm.cookies.has(\"connect.sid\")).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11. Login with a wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Negative test: wrong credentials are rejected without revealing whether the email exists.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"DefinitelyWrong@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Generic error message is used\", function () {",
+                  "    pm.expect(pm.response.json().message).to.eql(\"Invalid email or password\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. NoSQL injection attempt on login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Security test: an object in place of a string is rejected, so {$gt: ''} cannot bypass the login.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": {\n    \"$gt\": \"\"\n  },\n  \"password\": \"anything\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Injection attempt is rejected before the database\", function () {",
+                  "    pm.expect(pm.response.json().success).to.eql(false);",
+                  "    pm.expect(pm.response.json().message).to.include(\"Invalid value for email\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13. Get the current session user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Returns the logged-in student, proving the session cookie works."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Session belongs to the tester\", function () {",
+                  "    pm.expect(pm.response.json().data.user.email).to.eql(pm.collectionVariables.get(\"studentEmail\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Item reports",
+      "description": "Create, validate, update and re-status a listing.",
+      "item": [
+        {
+          "name": "14. Create an item without logging in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "Security test: the create endpoint must reject a request with no session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemName\": \"Should not be created\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Unauthorised message is returned\", function () {",
+                  "    pm.expect(pm.response.json().message).to.include(\"Not authorised\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15. Create a found item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "Creates a listing as the logged-in student and saves the new id into {{itemId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Found\",\n  \"itemName\": \"Postman Test Water Bottle\",\n  \"description\": \"Blue steel water bottle with a dented cap, found on the library table during the API test run.\",\n  \"category\": \"Sports Equipment\",\n  \"location\": \"Main Library\",\n  \"date\": \"2026-11-10\",\n  \"studentName\": \"Postman Tester\",\n  \"contactEmail\": \"{{studentEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Item is created with status Active\", function () {",
+                  "    const item = pm.response.json().data.item;",
+                  "    pm.expect(item.status).to.eql(\"Active\");",
+                  "    pm.expect(item.type).to.eql(\"Found\");",
+                  "});",
+                  "pm.test(\"Item id is saved for the later requests\", function () {",
+                  "    const item = pm.response.json().data.item;",
+                  "    pm.collectionVariables.set(\"itemId\", item._id);",
+                  "    pm.expect(item._id).to.be.a(\"string\");",
+                  "});",
+                  "pm.test(\"Duplicate check ran\", function () {",
+                  "    pm.expect(pm.response.json().data).to.have.property(\"possibleDuplicates\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16. Create an item with missing fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "Negative test: required fields and length rules are enforced.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Found\",\n  \"itemName\": \"x\",\n  \"description\": \"short\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Validation failure is reported\", function () {",
+                  "    pm.expect(pm.response.json().success).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17. Create an item with an invalid category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items"
+              ]
+            },
+            "description": "Negative test: the category enum rejects values that are not on the list.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Found\",\n  \"itemName\": \"Postman Invalid Category Item\",\n  \"description\": \"This request should be rejected because the category is not in the allowed list.\",\n  \"category\": \"Spaceships\",\n  \"location\": \"Main Library\",\n  \"date\": \"2026-11-10\",\n  \"studentName\": \"Postman Tester\",\n  \"contactEmail\": \"{{studentEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Category error is mentioned\", function () {",
+                  "    pm.expect(pm.response.json().message).to.include(\"Category\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18. Update my own item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}"
+              ]
+            },
+            "description": "The owner edits the listing. Requires the session from request 10.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Found\",\n  \"itemName\": \"Postman Test Water Bottle (updated)\",\n  \"description\": \"Blue steel water bottle with a dented cap. Updated during the Postman test run.\",\n  \"category\": \"Sports Equipment\",\n  \"location\": \"Sports Complex\",\n  \"date\": \"2026-11-10\",\n  \"studentName\": \"Postman Tester\",\n  \"contactEmail\": \"{{studentEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Changes were saved\", function () {",
+                  "    const item = pm.response.json().data.item;",
+                  "    pm.expect(item.itemName).to.include(\"updated\");",
+                  "    pm.expect(item.location).to.eql(\"Sports Complex\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19. Change my item status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}",
+                "status"
+              ]
+            },
+            "description": "Moves the listing from Active to Claimed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Claimed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Status is now Claimed\", function () {",
+                  "    pm.expect(pm.response.json().data.item.status).to.eql(\"Claimed\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20. Change status to an invalid value",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "items",
+                "{{itemId}}",
+                "status"
+              ]
+            },
+            "description": "Negative test: only Active, Claimed and Returned are accepted.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Sold\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Claims",
+      "description": "Submit and review claims on a listing.",
+      "item": [
+        {
+          "name": "21. Submit a claim on an item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims"
+              ]
+            },
+            "description": "Requires a second account, because a student cannot claim their own listing. Log in as the second student before running this folder.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{itemId}}\",\n  \"message\": \"This bottle is mine, my initials are written on the base with a marker pen.\",\n  \"proofDetails\": \"The initials DS are on the bottom.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Claim is created or correctly refused\", function () {",
+                  "    pm.expect([201, 400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"A claim id is returned when created\", function () {",
+                  "    if (pm.response.code === 201) {",
+                  "        const claim = pm.response.json().data.claim;",
+                  "        pm.collectionVariables.set(\"claimId\", claim._id);",
+                  "        pm.expect(claim.status).to.eql(\"Pending\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22. List the claims I submitted",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "mine"
+              ]
+            },
+            "description": "The logged-in student's own claims, with the item details populated."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    pm.expect(pm.response.json().data.claims).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23. Approve a claim on my item",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/{{claimId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims",
+                "{{claimId}}"
+              ]
+            },
+            "description": "Run this as the owner of the item. Approving also marks the item as Claimed.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Approved\",\n  \"reviewNote\": \"Proof details matched.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Claim is approved or the request is refused\", function () {",
+                  "    pm.expect([200, 400, 403, 404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test(\"Approved claim has a review timestamp\", function () {",
+                  "    if (pm.response.code === 200) {",
+                  "        pm.expect(pm.response.json().data.claim.status).to.eql(\"Approved\");",
+                  "        pm.expect(pm.response.json().data.claim.reviewedAt).to.not.be.null;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24. Submit a claim without a session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/claims",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "claims"
+              ]
+            },
+            "description": "Security test: claims require a logged-in student.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": \"{{itemId}}\",\n  \"message\": \"Trying to claim without logging in at all.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Administrator",
+      "description": "Admin login, statistics and moderation.",
+      "item": [
+        {
+          "name": "25. Admin login with a wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login"
+              ]
+            },
+            "description": "Negative test: the admin password from .env is required.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"not-the-admin-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Message says the password is incorrect\", function () {",
+                  "    pm.expect(pm.response.json().message).to.include(\"Incorrect admin password\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26. Admin login with the correct password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "login"
+              ]
+            },
+            "description": "Set the adminPassword collection variable to the value of ADMIN_PASSWORD in your .env file.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Admin session cookie is set\", function () {",
+                  "    pm.expect(pm.cookies.has(\"connect.sid\")).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27. Admin statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "stats"
+              ]
+            },
+            "description": "Counters and chart data for the admin dashboard. Requires the admin session from request 26."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"All totals are present\", function () {",
+                  "    const totals = pm.response.json().data.totals;",
+                  "    [\"items\", \"active\", \"claimed\", \"returned\", \"lost\", \"found\", \"claims\", \"pendingClaims\", \"students\"]",
+                  "        .forEach(function (key) {",
+                  "            pm.expect(totals).to.have.property(key);",
+                  "        });",
+                  "});",
+                  "pm.test(\"Chart series are present\", function () {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.byCategory).to.be.an(\"array\");",
+                  "    pm.expect(data.byLocation).to.be.an(\"array\");",
+                  "    pm.expect(data.monthly).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28. Admin statistics without an admin session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "stats"
+              ]
+            },
+            "description": "Security test: a student session must not reach the admin endpoints."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Admin login is required\", function () {",
+                  "    pm.expect(pm.response.json().message).to.include(\"Administrator\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "29. Admin deletes the test listing",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/items/{{itemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "items",
+                "{{itemId}}"
+              ]
+            },
+            "description": "Cleanup: removes the item created during this run, along with its claims."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 or the item is already gone\", function () {",
+                  "    pm.expect([200, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "studentEmail",
+      "value": "postman.tester@scds.saiuniversity.edu.in"
+    },
+    {
+      "key": "studentPassword",
+      "value": "Postman@2026"
+    },
+    {
+      "key": "adminPassword",
+      "value": "REPLACE_WITH_ADMIN_PASSWORD"
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    },
+    {
+      "key": "claimId",
+      "value": ""
+    }
+  ]
+}

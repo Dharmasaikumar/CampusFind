@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Details | CampusFind</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <header class="site-header" id="site-header">
+        <div class="bar">
+            <a class="brand" href="/">Campus<span>Find</span></a>
+        </div>
+    </header>
+
+    <main>
+        <p class="small mb-2"><a href="/">&larr; Back to all listings</a></p>
+
+        <div id="pageAlert"></div>
+
+        <div id="itemDetail">
+            <div class="spinner"></div>
+        </div>
+
+        <!-- Claim form: shown to a signed-in student who is not the reporter -->
+        <section id="claimSection" class="card mt-2 hidden">
+            <h3>Is this yours? Submit a claim</h3>
+            <p class="small muted mb-2">
+                Describe something only the real owner would know - a scratch,
+                a sticker, what was inside. The finder reviews every claim.
+            </p>
+
+            <div id="claimAlert"></div>
+
+            <form id="claimForm">
+                <div class="form-grid" style="grid-template-columns:1fr">
+                    <div class="form-group">
+                        <label for="claimMessage">Your message *</label>
+                        <textarea
+                            id="claimMessage"
+                            placeholder="Explain why this item belongs to you..."
+                            minlength="15"
+                            maxlength="700"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proofDetails">Proof details <span class="muted">(optional)</span></label>
+                        <textarea
+                            id="proofDetails"
+                            placeholder="Serial number, engraving, contents of the bag..."
+                            maxlength="400"
+                            style="min-height:70px"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn" id="claimBtn">Submit Claim</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Review panel: shown only to the student who filed the listing -->
+        <section id="reviewSection" class="card mt-2 hidden">
+            <h3>Claims received for this item</h3>
+            <div id="reviewList"></div>
+        </section>
+
+        <!-- Owner controls -->
+        <section id="ownerControls" class="card mt-2 hidden">
+            <h3>Manage this listing</h3>
+            <div class="form-actions">
+                <a class="btn btn-ghost btn-sm" id="editLink" href="#">Edit report</a>
+                <button type="button" class="btn btn-ghost btn-sm" id="markClaimedBtn">Mark as Claimed</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="markReturnedBtn">Mark as Returned</button>
+                <button type="button" class="btn btn-danger btn-sm" id="deleteBtn">Delete report</button>
+            </div>
+            <p class="small muted mt-2" id="ownerHint"></p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        CampusFind &middot; Campus Lost and Found Portal &middot; Sai University
+    </footer>
+
+    <script type="module" src="/js/item.js"></script>
+</body>
+</html>

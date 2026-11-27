@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | CampusFind</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <header class="site-header" id="site-header">
+        <div class="bar">
+            <a class="brand" href="/">Campus<span>Find</span></a>
+        </div>
+    </header>
+
+    <main>
+        <div class="flex-between">
+            <div>
+                <h1 class="page-title" id="welcomeTitle">My Dashboard</h1>
+                <p class="page-subtitle">Your reports, your claims and how they are progressing.</p>
+            </div>
+            <a href="/report-item.html" class="btn">+ New Report</a>
+        </div>
+
+        <div id="pageAlert"></div>
+
+        <!-- Counters -->
+        <section class="stat-grid mb-2" id="statGrid" aria-label="Summary counters"></section>
+
+        <!-- Tabs -->
+        <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="reports" role="tab">My Reports</button>
+            <button class="tab" data-tab="myclaims" role="tab">Claims I Submitted</button>
+            <button class="tab" data-tab="received" role="tab">Claims Received</button>
+            <button class="tab" data-tab="insights" role="tab">My Insights</button>
+        </div>
+
+        <!-- My reports -->
+        <section class="tab-panel" id="panel-reports">
+            <div id="reportsAlert"></div>
+            <div id="reportsList"></div>
+        </section>
+
+        <!-- Claims I submitted -->
+        <section class="tab-panel" id="panel-myclaims" hidden>
+            <div id="myClaimsList"></div>
+        </section>
+
+        <!-- Claims on my items -->
+        <section class="tab-panel" id="panel-received" hidden>
+            <div id="receivedList"></div>
+        </section>
+
+        <!-- Charts (extra feature) -->
+        <section class="tab-panel" id="panel-insights" hidden>
+            <p class="small muted mb-2">
+                These charts are drawn from your own reports using the
+                <code>/api/items/mine/stats</code> aggregation endpoint.
+            </p>
+
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h3>Reports by category</h3>
+                    <p class="chart-note">Where your lost and found reports come from.</p>
+                    <div id="chartCategory"></div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Reports by status</h3>
+                    <p class="chart-note">How many are still active, claimed or returned.</p>
+                    <div id="chartStatus"></div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Reports over time</h3>
+                    <p class="chart-note">Monthly count of reports you have filed.</p>
+                    <div id="chartMonthly"></div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Lost vs found</h3>
+                    <p class="chart-note">Your split between lost and found reports.</p>
+                    <div id="chartType"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        CampusFind &middot; Campus Lost and Found Portal &middot; Sai University
+    </footer>
+
+    <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

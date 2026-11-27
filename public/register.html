@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | CampusFind</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <header class="site-header" id="site-header">
+        <div class="bar">
+            <a class="brand" href="/">Campus<span>Find</span></a>
+        </div>
+    </header>
+
+    <main>
+        <div class="auth-wrap">
+            <div class="card">
+                <h1 class="page-title">Create your account</h1>
+                <p class="page-subtitle">Use your college email so the finder can reach you.</p>
+
+                <div id="formAlert"></div>
+
+                <form id="registerForm" novalidate>
+                    <div class="form-grid" style="grid-template-columns:1fr">
+                        <div class="form-group">
+                            <label for="studentName">Full Name</label>
+                            <input
+                                type="text"
+                                id="studentName"
+                                name="studentName"
+                                placeholder="Your full name"
+                                minlength="3"
+                                maxlength="60"
+                                autocomplete="name"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">College Email</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="you@scds.saiuniversity.edu.in"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="department">Department <span class="muted">(optional)</span></label>
+                            <input
+                                type="text"
+                                id="department"
+                                name="department"
+                                placeholder="e.g. B.Tech Computer Science"
+                                maxlength="80"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="At least 8 characters"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+                            <span class="hint">Minimum 8 characters. Stored as a bcrypt hash.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                placeholder="Re-enter your password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-block" id="submitBtn">Create Account</button>
+                    </div>
+                </form>
+
+                <p class="small muted mt-2">
+                    Already registered? <a href="/login.html">Login here</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        CampusFind &middot; Campus Lost and Found Portal &middot; Sai University
+    </footer>
+
+    <script type="module" src="/js/auth.js"></script>
+</body>
+</html>

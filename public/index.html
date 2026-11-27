@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CampusFind - report, search and recover lost items on campus.">
+    <title>CampusFind | Campus Lost and Found Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <header class="site-header" id="site-header">
+        <div class="bar">
+            <a class="brand" href="/">Campus<span>Find</span></a>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-copy">
+                <span class="hero-badge"><span class="live-dot"></span> Sai University &middot; Your campus community</span>
+                <h1>Lost something on campus? <span class="grad">Let&rsquo;s reconnect.</span></h1>
+                <p>
+                    Report it, search what others have found, and claim what is yours.
+                    Every listing is filed by a student of the university.
+                </p>
+                <div class="hero-actions">
+                    <a href="/report-item.html" class="btn btn-light">Report an Item</a>
+                    <a href="#listings" class="btn btn-outline">Browse Listings</a>
+                </div>
+            </div>
+
+            <!-- Decorative 3D scene (moves with the pointer, see js/fx.js) -->
+            <div class="hero-scene" aria-hidden="true">
+                <div class="scene-stage">
+                    <div class="scene-ring"></div>
+                    <div class="scene-card sc-1">
+                        <span class="ico">🔑</span>
+                        <div><b>House keys</b><small>Library, Block A</small></div>
+                        <span class="tag found">Found</span>
+                    </div>
+                    <div class="scene-card sc-2">
+                        <span class="ico">📱</span>
+                        <div><b>Phone</b><small>Canteen</small></div>
+                        <span class="tag lost">Lost</span>
+                    </div>
+                    <div class="scene-card sc-3">
+                        <span class="ico">🎒</span>
+                        <div><b>Backpack</b><small>Returned to owner</small></div>
+                        <span class="tag done">Returned</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search and filters -->
+        <section class="search-panel" aria-label="Search listings">
+            <form id="searchForm" class="search-row">
+                <input
+                    type="search"
+                    id="searchInput"
+                    name="q"
+                    placeholder="Search by item name or description..."
+                    aria-label="Search keyword"
+                >
+                <select id="typeFilter" name="type" aria-label="Listing type">
+                    <option value="">All types</option>
+                    <option value="Lost">Lost</option>
+                    <option value="Found">Found</option>
+                </select>
+                <select id="categoryFilter" name="category" aria-label="Category"></select>
+                <select id="locationFilter" name="location" aria-label="Location"></select>
+                <button type="submit" class="btn">Search</button>
+            </form>
+            <p class="small muted mt-1" id="filterNote"></p>
+        </section>
+
+        <!-- Listings -->
+        <section id="listings">
+            <div class="section-head">
+                <h2 id="listingHeading">Recently reported items</h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="resetFilters">Reset filters</button>
+            </div>
+
+            <div id="listingsAlert"></div>
+            <div id="itemsGrid" class="item-grid" aria-live="polite"></div>
+            <div class="flex-between mt-2">
+                <span class="small muted" id="resultCount"></span>
+                <button type="button" class="btn btn-ghost btn-sm hidden" id="loadMoreBtn">Load more</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        CampusFind &middot; Campus Lost and Found Portal &middot; Sai University
+    </footer>
+
+    <script type="module" src="/js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | CampusFind</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="bar">
+            <a class="brand" href="/">Campus<span>Find</span></a>
+            <nav class="nav-links">
+                <a href="/">Home</a>
+                <a href="/admin-dashboard.html" class="active">Admin Dashboard</a>
+                <button type="button" id="adminLogout">Logout</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <h1 class="page-title">Administrator Dashboard</h1>
+        <p class="page-subtitle">Portal statistics, moderation of listings and claims.</p>
+
+        <div id="pageAlert"></div>
+
+        <!-- Counters -->
+        <section class="stat-grid mb-2" id="statGrid" aria-label="Portal statistics"></section>
+
+        <!-- Charts (extra feature) -->
+        <div class="chart-grid mb-2">
+            <div class="chart-card">
+                <h3>Items by category</h3>
+                <p class="chart-note">Distribution of every listing on the portal.</p>
+                <div id="chartCategory"></div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Items by location</h3>
+                <p class="chart-note">The eight campus locations with the most reports.</p>
+                <div id="chartLocation"></div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Reports over time</h3>
+                <p class="chart-note">Monthly volume of new reports.</p>
+                <div id="chartMonthly"></div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Status split</h3>
+                <p class="chart-note">Active, claimed and returned listings.</p>
+                <div id="chartStatus"></div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="items" role="tab">All Listings</button>
+            <button class="tab" data-tab="claims" role="tab">Claims Queue</button>
+            <button class="tab" data-tab="students" role="tab">Students</button>
+        </div>
+
+        <section class="tab-panel" id="panel-items">
+            <div id="itemsBox"></div>
+        </section>
+
+        <section class="tab-panel" id="panel-claims" hidden>
+            <div id="claimsBox"></div>
+        </section>
+
+        <section class="tab-panel" id="panel-students" hidden>
+            <div id="studentsBox"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        CampusFind &middot; Campus Lost and Found Portal &middot; Sai University
+    </footer>
+
+    <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

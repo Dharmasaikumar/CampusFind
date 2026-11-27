@@ -1,0 +1,17 @@
+# Optional Render blueprint: New + > Blueprint, point at this repository.
+services:
+  - type: web
+    name: campusfind
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

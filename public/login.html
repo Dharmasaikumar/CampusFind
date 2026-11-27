@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | CampusFind</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <header class="site-header" id="site-header">
+        <div class="bar">
+            <a class="brand" href="/">Campus<span>Find</span></a>
+        </div>
+    </header>
+
+    <main>
+        <div class="auth-wrap">
+            <div class="card">
+                <h1 class="page-title">Student Login</h1>
+                <p class="page-subtitle">Sign in to report items and manage your claims.</p>
+
+                <div id="formAlert"></div>
+
+                <form id="loginForm" novalidate>
+                    <div class="form-grid" style="grid-template-columns:1fr">
+                        <div class="form-group">
+                            <label for="email">College Email</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="you@scds.saiuniversity.edu.in"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Your password"
+                                autocomplete="current-password"
+                                minlength="8"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-block" id="submitBtn">Login</button>
+                    </div>
+                </form>
+
+                <p class="small muted mt-2">
+                    New here? <a href="/register.html">Create an account</a>
+                </p>
+                <p class="small muted mt-1">
+                    Portal administrator? <a href="/admin.html">Admin login</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        CampusFind &middot; Campus Lost and Found Portal &middot; Sai University
+    </footer>
+
+    <script type="module" src="/js/auth.js"></script>
+</body>
+</html>

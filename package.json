@@ -1,0 +1,31 @@
+{
+  "name": "campus-lost-found",
+  "version": "1.0.0",
+  "description": "CampusFind - Campus Lost and Found Portal (Node.js, Express, MongoDB)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node seed/seed.js",
+    "selfcheck": "node scripts/selfcheck.js",
+    "migrate": "node scripts/migrate-add-fields.js",
+    "migrate:dry": "node scripts/migrate-add-fields.js --dry-run"
+  },
+  "keywords": [
+    "lost-and-found",
+    "campus",
+    "express",
+    "mongodb"
+  ],
+  "author": "Dharma Sai Kumar Pikkili",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "mongoose": "^9.12.1",
+    "multer": "^2.0.0"
+  }
+}
